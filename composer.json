@@ -1,0 +1,13 @@
+{
+  "name": "sherecl/prueba-tecnica-reservas-php",
+  "description": "Prueba técnica: gestión de reservas en PHP nativo",
+  "type": "project",
+  "require": {
+    "php": ">=8.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  }
+}
