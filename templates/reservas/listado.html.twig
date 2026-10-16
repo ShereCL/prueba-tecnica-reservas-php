@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Listado{% endblock %}
+
+{% block content %}
+    <h1>Reservas</h1>
+
+    {% if reservas is empty %}
+        <p>No hay reservas que coincidan.</p>
+    {% else %}
+        <table>
+            <caption>Listado de reservas</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Huésped</th>
+                    <th scope="col">Alojamiento</th>
+                    <th scope="col">Entrada</th>
+                    <th scope="col">Salida</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Importe</th>
+                    <th scope="col">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reservas %}
+                    <tr>
+                        <td>{{ r.nombre_huesped }}</td>
+                        <td>{{ r.nombre_alojamiento }}</td>
+                        <td>{{ r.fecha_entrada|date('d/m/Y') }}</td>
+                        <td>{{ r.fecha_salida|date('d/m/Y') }}</td>
+                        <td>{{ r.estado|capitalize }}</td>
+                        <td>{{ r.importe|number_format(2, ',', '.') }} €</td>
+                        <td><a href="/reservas/{{ r.id }}">Ver</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
