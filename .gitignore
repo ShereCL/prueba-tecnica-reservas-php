@@ -1,3 +1,4 @@
 /vendor/
 .env
-/var/
+/var/log/*
+!/var/log/.gitkeep
