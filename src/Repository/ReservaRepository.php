@@ -39,9 +39,12 @@ final class ReservaRepository
     }
 
     /** @return array<string, mixed>|null */
-    public function buscarPorId(int $id): ?array
+    public function buscarPorId(int $id, bool $bloquear = false): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT ' . self::COLUMNAS . ' FROM reserva WHERE id = :id');
+        $sql = 'SELECT ' . self::COLUMNAS . ' FROM reserva WHERE id = :id'
+            . ($bloquear ? ' FOR UPDATE' : '');
+
+        $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
 
         $fila = $stmt->fetch();
