@@ -25,12 +25,12 @@ final class Response
     {
         return new self($status, $datos, $headers);
     }
-    
+
     public function status(): int
     {
         return $this->status;
     }
-    
+
     /** @return array<mixed>|null */
     public function body(): ?array
     {
@@ -39,6 +39,10 @@ final class Response
 
     public function send(): void
     {
+        $json = $this->body !== null
+            ? json_encode($this->body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+            : null;
+
         http_response_code($this->status);
         header('Content-Type: application/json; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
@@ -47,11 +51,8 @@ final class Response
             header($nombre . ': ' . $valor);
         }
 
-        if ($this->body !== null) {
-            echo json_encode(
-                $this->body,
-                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-            );
+        if ($json !== null) {
+            echo $json;
         }
     }
 }

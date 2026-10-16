@@ -41,4 +41,8 @@ try {
     $respuesta = $errores->handle($e);
 }
 
-$respuesta->send();
+try {
+    $respuesta->send();
+} catch (Throwable $e) {
+    $errores->handle($e)->send();
+}
