@@ -14,7 +14,10 @@ API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e
 - [x] Validación de entrada en servidor
 - [x] Servicio de reservas (transacciones y reglas de estado)
 - [x] Capa HTTP: Request, Response, Router, controlador, errores
-- [ ] Vistas Twig (listado y detalle con timeline)
+- [x] Configuración de Twig mediante `TemplateRenderer`
+- [x] Vista Twig de listado de reservas
+- [x] Vista Twig de detalle con historial de eventos
+- [ ] Adaptar el detalle para utilizar la plantilla base
 - [ ] Interfaz JavaScript (filtros, crear, cancelar)
 - [ ] Tests
 - [ ] Deploy
@@ -111,6 +114,8 @@ Cada capa solo habla con la inmediatamente inferior, con una excepción conscien
 | `Router`            | Asocia método + ruta con un manejador; distingue 404 de 405                       | `src/Http/`       |
 | `ErrorHandler`      | Traduce cualquier excepción a una respuesta JSON y registra los errores internos  | `src/Http/`       |
 | `ReservaController` | Traduce cada petición HTTP en una llamada al servicio; valida el `id` de la ruta  | `src/Controller/` |
+| `PaginaController`  | Gestiona las páginas HTML del listado y detalle de reservas                       | `src/Controller/` |
+| `TemplateRenderer`  | Configura Twig y renderiza las plantillas HTML                                    | `src/View/`       |
 
 Solo `public/` está pensado para ser accesible desde el navegador. El código, la configuración y `vendor/` quedan fuera.
 
@@ -251,7 +256,7 @@ Respuesta `200` con la reserva actualizada y su historial. `400` si `estado` no 
 **Datos de entrada**
 
 - **Validación en servidor y de tipos, no solo de valores**: el cuerpo JSON y la query pueden traer arrays, booleanos u objetos donde se espera un texto, y cada campo comprueba su tipo antes de usarlo.
-  - **Validar no es escapar**: el validador no "limpia" texto. Cada dato se protege donde se usa: sentencias preparadas en SQL y, en las vistas, el autoescapado de Twig (pendiente de implementar).
+- **Validar no es escapar**: el validador no "limpia" texto. Cada dato se protege donde se usa: sentencias preparadas en SQL y, en las vistas, el autoescapado de Twig, que está activado mediante `autoescape`.
 - **El `id` de la ruta** se valida como entero positivo; cualquier otro valor da 404.
 - **Comprobación de `Content-Type`**: los endpoints que leen cuerpo exigen `application/json` y responden `415` en caso contrario.
 - **Límite de tamaño del cuerpo (1 MB)**: se leen como máximo `límite + 1` bytes de la entrada, así que una petición enorme nunca se carga entera en memoria. Si se supera, `413`.
@@ -276,11 +281,22 @@ Respuesta `200` con la reserva actualizada y su historial. `400` si `estado` no 
 
 ## Vistas Twig
 
-_Pendiente de implementar._
+La aplicación dispone de una plantilla base y dos vistas:
+
+-\*\*templates/base.html.twig: estructura HTML común y bloques para el título, el contenido y los scripts.
+
+-\*\*templates/reservas/listado.html.twig: muestra el listado de reservas.
+
+-\*\*templates/reservas/detalle.html.twig: muestra los datos de una reserva y su historial de eventos.
+
+El listado utiliza la herencia de Twig mediante {% extends %} y {% block %}. Queda pendiente adaptar la vista de detalle para que también utilice la plantilla base y evitar duplicar la estructura HTML.
+
+Twig tiene activado el escape automático de HTML mediante autoescape. Las vistas actuales no utilizan |raw.
 
 ## Interfaz JavaScript
 
 _Pendiente de implementar._
+La siguiente etapa consiste en consumir la API desde JavaScript para filtrar el listado sin recargar la página, crear reservas y cambiar su estado desde la interfaz. También se incorporará feedback visual para los estados de carga, éxito y error.
 
 ## Tests
 
