@@ -3,7 +3,8 @@
   "description": "Prueba técnica: gestión de reservas en PHP nativo",
   "type": "project",
   "require": {
-    "php": ">=8.1"
+    "php": ">=8.1",
+    "twig/twig": "^3.30"
   },
   "autoload": {
     "psr-4": {
