@@ -14,6 +14,7 @@ final class Response
         private readonly int $status,
         private readonly ?array $body = null,
         private readonly array $headers = [],
+        private readonly ?string $html = null,
     ) {
     }
 
@@ -44,15 +45,27 @@ final class Response
             : null;
 
         http_response_code($this->status);
-        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Type: ' . ($this->html !== null ? 'text/html' : 'application/json') . '; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
 
         foreach ($this->headers as $nombre => $valor) {
             header($nombre . ': ' . $valor);
         }
 
-        if ($json !== null) {
+        if ($this->html !== null) {
+            echo $this->html;
+        } elseif ($json !== null) {
             echo $json;
         }
+    }
+
+    /** @param array<string, string> $headers */
+    public static function html(string $contenido, int $status = 200, array $headers = [])
+    {
+        $seguridad = [
+            'Content-Security-Policy' => "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            'Referrer-Policy' => 'same-origin',
+        ];
+        return new self($status, null, $headers + $seguridad, $contenido);
     }
 }

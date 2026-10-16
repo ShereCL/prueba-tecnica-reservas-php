@@ -13,6 +13,7 @@ use App\Repository\EventoRepository;
 use App\Repository\ReservaRepository;
 use App\Service\ReservaService;
 use App\Validation\ReservaValidator;
+use App\View\TemplateRenderer;
 
 ini_set('display_errors', '0');
 
@@ -34,7 +35,7 @@ try {
     );
 
     $router = new Router();
-    (require __DIR__ . '/../src/routes.php')($router, $service);
+    (require __DIR__ . '/../src/routes.php')($router, $service, new TemplateRenderer(__DIR__ . '/../templates'));
 
     $respuesta = $router->dispatch(Request::fromGlobals());
 } catch (Throwable $e) {
