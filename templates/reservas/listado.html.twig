@@ -1,6 +1,7 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Listado{% endblock %}
+{% block title %}Listado de reservas{% endblock %}
 
 {% block content %}
     <h1>Reservas</h1>
@@ -30,7 +31,9 @@
                         <td>{{ r.fecha_salida|date('d/m/Y') }}</td>
                         <td>{{ r.estado|capitalize }}</td>
                         <td>{{ r.importe|number_format(2, ',', '.') }} €</td>
-                        <td><a href="/reservas/{{ r.id }}">Ver</a></td>
+                        <td>
+                            <a href="/reservas/{{ r.id }}">Ver</a>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>
