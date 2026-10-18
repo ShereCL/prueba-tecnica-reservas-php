@@ -17,7 +17,8 @@ API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e
 - [x] Configuración de Twig mediante `TemplateRenderer`
 - [x] Vista Twig de listado de reservas
 - [x] Vista Twig de detalle con historial de eventos
-- [ ] Adaptar el detalle para utilizar la plantilla base
+- [x] Adaptar el detalle para utilizar la plantilla base
+- [x] Páginas de error en HTML para las rutas que no son de la API
 - [ ] Interfaz JavaScript (filtros, crear, cancelar)
 - [ ] Tests
 - [ ] Deploy
