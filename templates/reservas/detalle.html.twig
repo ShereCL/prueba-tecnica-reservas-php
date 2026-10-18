@@ -26,10 +26,10 @@
             <dd>{{ reserva.nombre_alojamiento }}</dd>
 
             <dt>Entrada</dt>
-            <dd>{{ reserva.fecha_entrada }}</dd>
+            <dd>{{ reserva.fecha_entrada|date('d/m/Y') }}</dd>
 
             <dt>Salida</dt>
-            <dd>{{ reserva.fecha_salida }}</dd>
+            <dd>{{ reserva.fecha_salida|date('d/m/Y') }}</dd>
 
             <dt>Estado</dt>
             <dd>{{ reserva.estado|capitalize }}</dd>
@@ -41,7 +41,7 @@
             <dd>{{ reserva.notas ?? 'Sin notas' }}</dd>
 
             <dt>Fecha de creación</dt>
-            <dd>{{ reserva.fecha_creacion }}</dd>
+            <dd>{{ reserva.fecha_creacion|date('d/m/Y H:i') }}</dd>
         </dl>
     </section>
 
@@ -54,7 +54,7 @@
                     <li>
                         <strong>{{ evento.tipo }}</strong>:
                         {{ evento.descripcion }}
-                        <small>({{ evento.fecha_creacion }})</small>
+                        <small>({{ evento.fecha_creacion|date('d/m/Y H:i') }})</small>
                     </li>
                 {% endfor %}
             </ol>
