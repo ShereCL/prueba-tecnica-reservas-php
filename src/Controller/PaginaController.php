@@ -8,6 +8,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Service\ReservaService;
 use App\View\TemplateRenderer;
+use App\Exception\NotFoundException;
 
 final class PaginaController
 {
@@ -44,12 +45,8 @@ final class PaginaController
         );
 
         if ($id === false) {
-            return Response::json(
-                ['error' => 'ID de reserva no válido.'],
-                400
-            );
+            throw new NotFoundException('Reserva no encontrada.');
         }
-
         $reserva = $this->service->detalle($id);
 
         return Response::html(
