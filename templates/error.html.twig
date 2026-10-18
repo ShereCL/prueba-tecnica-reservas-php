@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Error {{ status }}{% endblock %}
+
+{% block content %}
+    <h1>Error {{ status }}</h1>
+    <p>{{ mensaje }}</p>
+
+    {% if referencia %}
+        <p>Referencia del error: <code>{{ referencia }}</code></p>
+    {% endif %}
+
+    <p><a href="/">Volver al listado</a></p>
+{% endblock %}
