@@ -4,18 +4,16 @@ API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e
 
 **Deploy:** https://reservas-prueba-tecnica.alwaysdata.net/
 
-## Estado del proyecto
+## Inicio rápido
 
-- [x] Esquema de base de datos y datos de ejemplo
-- [x] Conexión a BD y configuración por entorno
-- [x] Repositorios (reservas y eventos)
-- [x] Validación de entrada en servidor
-- [x] Servicio de reservas (transacciones y reglas de estado)
-- [x] Capa HTTP: Request, Response, Router, controlador, errores
-- [x] Vistas Twig: plantilla base, listado, detalle, nueva reserva y página de error
-- [x] Interfaz JavaScript: filtros, crear y cancelar reservas
-- [x] Tests (PHPUnit)
-- [x] Deploy en alwaysdata
+```bash
+git clone https://github.com/ShereCL/prueba-tecnica-reservas-php.git
+cd prueba-tecnica-reservas-php
+composer install
+cp .env.example .env        # en Windows (cmd): copy .env.example .env
+```
+
+Después importa `database/reservas.sql` en MySQL, rellena `.env` con tus credenciales y arranca con `php -S localhost:8000 -t public`. Los pasos completos, con el usuario de BD, están en [Instalación en local](#instalación-en-local). Los tests se ejecutan con `composer test`.
 
 ## Requisitos
 
@@ -383,6 +381,7 @@ Si `DB_TEST_NAME` no está definido, esos tests se omiten. Si no acaba en `_test
 - Exponer la paginación en la API y en la interfaz.
 - Tests de la capa HTTP y del JavaScript (hoy solo se prueban la validación y el servicio).
 - Despliegue automatizado con integración continua que ejecute los tests (hoy es manual: zip y `scp` por SSH). Con un repositorio accesible desde el servidor bastaría un `git pull`.
+- Activar la caché de plantillas de Twig en producción: hoy `TemplateRenderer` usa `cache => false`, así que se recompilan en cada petición. Bastaría una carpeta `var/cache/` escribible (como ya lo es `var/log/`) y pasar su ruta a Twig.
 
 ## Escalabilidad
 
