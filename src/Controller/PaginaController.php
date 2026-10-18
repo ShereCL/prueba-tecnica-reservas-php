@@ -19,15 +19,20 @@ final class PaginaController
     }
 
     /**
-     *  Muestra el listado de reservas.
-     * 
-     *  @param array<string, string> $params */
+     * Muestra el listado de reservas, con filtros opcionales por query
+     *
+     * @param array<string, string> $params
+     */
     public function listado(Request $req, array $params): Response
     {
-        $reservas = $this->service->listar([]);
+        $filtros = $req->query();
+        $reservas = $this->service->listar($filtros);
 
         return Response::html(
-            $this->vistas->render('reservas/listado.html.twig', ['reservas' => $reservas])
+            $this->vistas->render('reservas/listado.html.twig', [
+                'reservas' => $reservas,
+                'filtros' => $filtros,
+            ])
         );
     }
 
