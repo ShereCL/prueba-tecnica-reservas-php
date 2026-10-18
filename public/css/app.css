@@ -163,3 +163,7 @@ th {
   background: #fbe4e5;
   border-color: #e09ca0;
 }
+.tabla-contenedor.cargando {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
