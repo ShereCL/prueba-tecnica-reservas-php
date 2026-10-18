@@ -1,5 +1,6 @@
 import { apiFetch, ApiError } from "./api.js";
 import { mostrarAviso, textoDeError } from "./avisos.js";
+import { confirmar } from "./confirmar.js";
 
 /**
  * Pide confirmación y cancela la reserva.
@@ -10,9 +11,12 @@ import { mostrarAviso, textoDeError } from "./avisos.js";
  *  error: cualquier otro fallo
  */
 export async function cancelarReserva({ id, huesped }) {
-  const confirmado = window.confirm(
-    `¿Cancelar la reserva de ${huesped}? Esta acción no se puede deshacer.`,
-  );
+  const confirmado = await confirmar({
+    titulo: "¿Cancelar la reserva?",
+    mensaje: `Se cancelará la reserva de ${huesped}. Esta acción no se puede deshacer.`,
+    textoConfirmar: "Sí, cancelar reserva",
+    textoCancelar: "No, volver",
+  });
 
   if (!confirmado) {
     return { resultado: "omitida", reserva: null };
