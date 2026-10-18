@@ -1,5 +1,6 @@
 import { ApiError } from "./api.js";
 
+const CLAVE_AVISO = "aviso-pendiente";
 const contenedor = document.getElementById("aviso");
 let temporizador = null;
 
@@ -28,6 +29,25 @@ export function ocultarAviso() {
   contenedor.textContent = "";
 }
 
+export function guardarAvisoPendiente(mensaje) {
+  try {
+    sessionStorage.setItem(CLAVE_AVISO, mensaje);
+  } catch {
+    // Sin almacenamiento disponible: se pierde el aviso, pero la acción ya se hizo.
+  }
+}
+
+function mostrarAvisoPendiente() {
+  try {
+    const mensaje = sessionStorage.getItem(CLAVE_AVISO);
+
+    if (mensaje) {
+      sessionStorage.removeItem(CLAVE_AVISO);
+      mostrarAviso(mensaje, "exito");
+    }
+  } catch {}
+}
+
 export function textoDeError(error) {
   if (!(error instanceof ApiError)) {
     console.error(error);
@@ -47,3 +67,5 @@ export function textoDeError(error) {
 
   return partes.join(" ");
 }
+
+mostrarAvisoPendiente();
