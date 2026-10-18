@@ -16,8 +16,17 @@ use App\Validation\ReservaValidator;
 use App\View\TemplateRenderer;
 
 ini_set('display_errors', '0');
+header_remove('X-Powered-By');
 
 set_error_handler(static function (int $no, string $msg, string $file, int $line): bool {
+    //los avisos silenciados con @ o fuera de error_reporting, PHP sigue su curso normal.
+    if ((error_reporting() & $no) === 0) {
+        return false;
+    }
+    if ($no === E_DEPRECATED || $no === E_USER_DEPRECATED) {
+        return false;
+    }
+
     throw new ErrorException($msg, 0, $no, $file, $line);
 });
 
