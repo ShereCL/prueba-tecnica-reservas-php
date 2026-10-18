@@ -34,7 +34,7 @@
 
         <div class="acciones">
             <button type="submit">Filtrar</button>
-            <a href="/">Limpiar</a>
+            <a id="limpiar-filtros" href="/">Limpiar</a>
         </div>
     </form>
 
@@ -69,4 +69,8 @@
             </tbody>
         </table>
     </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="/js/listado.js"></script>
 {% endblock %}
