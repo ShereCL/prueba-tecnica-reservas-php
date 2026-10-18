@@ -1,4 +1,3 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}Detalle de reserva #{{ reserva.id }}{% endblock %}
@@ -32,7 +31,7 @@
             <dd>{{ reserva.fecha_salida|date('d/m/Y') }}</dd>
 
             <dt>Estado</dt>
-            <dd>{{ reserva.estado|capitalize }}</dd>
+            <dd><span id="detalle-estado" class="estado estado--{{ reserva.estado }}">{{ reserva.estado|capitalize }}</span></dd>
 
             <dt>Importe</dt>
             <dd>{{ reserva.importe|number_format(2, ',', '.') }} €</dd>
@@ -43,25 +42,30 @@
             <dt>Fecha de creación</dt>
             <dd>{{ reserva.fecha_creacion|date('d/m/Y H:i') }}</dd>
         </dl>
+
+        {% if reserva.estado != 'cancelada' %}
+            <button type="button" id="boton-cancelar" class="boton-cancelar"
+                    data-id="{{ reserva.id }}" data-huesped="{{ reserva.nombre_huesped }}">Cancelar reserva</button>
+        {% endif %}
     </section>
 
     <section>
         <h2>Historial de eventos</h2>
 
-        {% if reserva.eventos is not empty %}
-            <ol>
-                {% for evento in reserva.eventos %}
-                    <li>
-                        <strong>{{ evento.tipo }}</strong>:
-                        {{ evento.descripcion }}
-                        <small>({{ evento.fecha_creacion|date('d/m/Y H:i') }})</small>
-                    </li>
-                {% endfor %}
-            </ol>
-        {% else %}
-            <p>No hay eventos registrados para esta reserva.</p>
-        {% endif %}
+        <ol id="detalle-eventos">
+            {% for evento in reserva.eventos %}
+                <li>
+                    <strong>{{ evento.tipo|capitalize }}</strong>:
+                    {{ evento.descripcion }}
+                    <small>({{ evento.fecha_creacion|date('d/m/Y H:i') }})</small>
+                </li>
+            {% else %}
+                <li>No hay eventos registrados para esta reserva.</li>
+            {% endfor %}
+        </ol>
     </section>
 {% endblock %}
 
-{% block scripts %}{% endblock %}
+{% block scripts %}
+    <script type="module" src="/js/detalle.js"></script>
+{% endblock %}
