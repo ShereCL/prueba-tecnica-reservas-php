@@ -1,9 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Detalle de reserva #{{ reserva.id }}{% endblock %}
+{% block title %}Reserva R-{{ '%04d'|format(reserva.id) }}{% endblock %}
 
 {% block content %}
-    <h1>Reserva #{{ reserva.id }}</h1>
+    <h1>Reserva de {{ reserva.nombre_huesped }}</h1>
+<p class="referencia">Ref. R-{{ '%04d'|format(reserva.id) }}</p>
 
     <p><a class="boton-secundario" href="/">← Volver al listado</a></p>
 

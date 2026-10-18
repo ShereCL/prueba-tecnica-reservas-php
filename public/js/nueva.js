@@ -189,7 +189,9 @@ async function enviar(evento) {
       body: JSON.stringify(construirPayload(valores)),
     });
 
-    guardarAvisoPendiente(`Reserva #${data.id} creada correctamente.`);
+    guardarAvisoPendiente(
+      `Reserva de ${data.nombre_huesped} creada correctamente.`,
+    );
     window.location.assign(`/reservas/${encodeURIComponent(data.id)}`);
   } catch (error) {
     manejarError(error);
