@@ -133,4 +133,53 @@ final class ReservaValidatorTest extends TestCase
             'demasiados dígitos' => ['123456789'],
         ];
     }
+    public function testRechazaUnRangoDeFechasInvertido(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        $this->validador->validarFiltros([
+            'desde' => '2026-09-10',
+            'hasta' => '2026-09-01',
+        ]);
+    }
+
+    public function testIgnoraLosFiltrosVacios(): void
+    {
+        // El formulario HTML envía todos los campos aunque estén en blanco.
+        $filtros = $this->validador->validarFiltros([
+            'estado' => '',
+            'desde' => '',
+            'hasta' => '',
+            'huesped' => '   ',
+        ]);
+
+        $this->assertSame([], $filtros);
+    }
+
+    public function testAceptaConfirmarYCancelarComoEstadoDestino(): void
+    {
+        $this->assertSame('confirmada', $this->validador->validarEstadoDestino('confirmada'));
+        $this->assertSame('cancelada', $this->validador->validarEstadoDestino('cancelada'));
+    }
+
+    #[DataProvider('estadosDestinoNoValidos')]
+    public function testRechazaEstadosDestinoNoValidos(mixed $estado): void
+    {
+        $this->expectException(ValidationException::class);
+
+        $this->validador->validarEstadoDestino($estado);
+    }
+
+    /** @return array<string, array{mixed}> */
+    public static function estadosDestinoNoValidos(): array
+    {
+        return [
+            'pendiente' => ['pendiente'],
+            'estado inventado' => ['archivada'],
+            'vacío' => [''],
+            'número' => [1],
+            'nulo' => [null],
+            'lista' => [['cancelada']],
+        ];
+    }
 }
