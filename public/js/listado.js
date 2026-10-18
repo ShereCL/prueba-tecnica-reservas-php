@@ -1,8 +1,9 @@
 import { apiFetch } from "./api.js";
 import { mostrarAviso, ocultarAviso, textoDeError } from "./avisos.js";
+import { cancelarReserva } from "./cancelar.js";
 
 const ESTADOS = ["pendiente", "confirmada", "cancelada"];
-const COLUMNAS = 7;
+const COLUMNAS = 8;
 const RETARDO_BUSQUEDA_MS = 300;
 
 const formulario = document.getElementById("form-filtros");
@@ -38,6 +39,22 @@ function celda(texto, clase = "") {
   return td;
 }
 
+function celdaAcciones(reserva) {
+  const td = document.createElement("td");
+
+  if (reserva.estado !== "cancelada") {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton-cancelar";
+    boton.dataset.id = String(reserva.id);
+    boton.dataset.huesped = reserva.nombre_huesped;
+    boton.textContent = "Cancelar";
+    td.append(boton);
+  }
+
+  return td;
+}
+
 function crearFila(reserva) {
   const fila = document.createElement("tr");
 
@@ -63,6 +80,7 @@ function crearFila(reserva) {
     celdaEstado,
     celda(`${formatoImporte.format(Number(reserva.importe))} €`, "num"),
     celdaDetalle,
+    celdaAcciones(reserva),
   );
 
   return fila;
@@ -100,7 +118,7 @@ function establecerCargando(activo) {
   botonFiltrar.textContent = activo ? "Cargando…" : "Filtrar";
 }
 
-async function cargar() {
+async function cargar({ conservarAviso = false } = {}) {
   controladorActual?.abort();
   const controlador = new AbortController();
   controladorActual = controlador;
@@ -108,7 +126,10 @@ async function cargar() {
   const query = leerFiltros().toString();
 
   establecerCargando(true);
-  ocultarAviso();
+
+  if (!conservarAviso) {
+    ocultarAviso();
+  }
 
   try {
     const { data } = await apiFetch(
@@ -141,6 +162,27 @@ function limpiarFiltros() {
   cargar();
 }
 
+async function manejarCancelacion(evento) {
+  const boton = evento.target.closest(".boton-cancelar");
+
+  if (!boton || !cuerpoTabla.contains(boton)) {
+    return;
+  }
+
+  boton.disabled = true;
+
+  const { resultado } = await cancelarReserva({
+    id: boton.dataset.id,
+    huesped: boton.dataset.huesped,
+  });
+
+  if (resultado === "cancelada" || resultado === "desactualizada") {
+    await cargar({ conservarAviso: true });
+  } else {
+    boton.disabled = false;
+  }
+}
+
 function iniciar() {
   if (!formulario || !cuerpoTabla || !contenedorTabla || !botonFiltrar) {
     return;
@@ -170,6 +212,8 @@ function iniciar() {
     clearTimeout(temporizadorBusqueda);
     limpiarFiltros();
   });
+
+  cuerpoTabla.addEventListener("click", manejarCancelacion);
 }
 
 iniciar();

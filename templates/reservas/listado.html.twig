@@ -50,6 +50,7 @@
                     <th scope="col">Estado</th>
                     <th scope="col" class="num">Importe</th>
                     <th scope="col">Detalle</th>
+                    <th scope="col">Acciones</th>
                 </tr>
             </thead>
             <tbody id="tabla-reservas-cuerpo">
@@ -62,9 +63,14 @@
                         <td><span class="estado estado--{{ r.estado }}">{{ r.estado|capitalize }}</span></td>
                         <td class="num">{{ r.importe|number_format(2, ',', '.') }} €</td>
                         <td><a href="/reservas/{{ r.id }}">Ver</a></td>
+                        <td>
+                            {% if r.estado != 'cancelada' %}
+                                <button type="button" class="boton-cancelar" data-id="{{ r.id }}" data-huesped="{{ r.nombre_huesped }}">Cancelar</button>
+                            {% endif %}
+                        </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="7">No hay reservas que coincidan.</td></tr>
+                    <tr><td colspan="8">No hay reservas que coincidan.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

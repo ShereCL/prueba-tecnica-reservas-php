@@ -167,3 +167,11 @@ th {
   opacity: 0.55;
   transition: opacity 0.15s;
 }
+.boton-cancelar {
+  background: #fff;
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+.boton-cancelar:hover:not(:disabled) {
+  background: #fbe4e5;
+}
