@@ -2,9 +2,7 @@
 
 API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e interfaz en JavaScript.
 
-> Trabajo en desarrollo.
->
-> **Deploy:** pendiente
+**Deploy:** https://reservas-prueba-tecnica.alwaysdata.net/
 
 ## Estado del proyecto
 
@@ -16,8 +14,8 @@ API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e
 - [x] Capa HTTP: Request, Response, Router, controlador, errores
 - [x] Vistas Twig: plantilla base, listado, detalle, nueva reserva y página de error
 - [x] Interfaz JavaScript: filtros, crear y cancelar reservas
-- [ ] Tests
-- [ ] Deploy
+- [x] Tests (PHPUnit)
+- [x] Deploy en alwaysdata
 
 ## Requisitos
 
@@ -93,6 +91,38 @@ API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e
 
    Debe devolver `{"data": [...]}`. Los errores internos se registran en `var/log/app.log` (se crea solo; PHP debe poder escribir en `var/`).
 
+## Despliegue
+
+La aplicación está desplegada en **alwaysdata**:
+https://reservas-prueba-tecnica.alwaysdata.net/
+
+Montaje, por si hay que repetirlo:
+
+1. En **Web > Sites**, un sitio de tipo **PHP** cuyo _Root directory_ apunta a la carpeta `public/` del proyecto. El código, `.env` y `vendor/` quedan fuera de la raíz web.
+2. En **Databases > MySQL**, una base de datos (alwaysdata usa MariaDB, compatible con MySQL y con las restricciones `CHECK`). alwaysdata antepone el nombre de la cuenta (`<cuenta>_reservas`), así que el `CREATE DATABASE` y el `USE reservas` del script no sirven: en phpMyAdmin se selecciona esa base y se importa `database/reservas.sql` **sin esas dos sentencias**.
+3. Subir el código con el zip de `git archive` (ver "Actualizar el despliegue"), descomprimirlo por SSH, ejecutar `composer install --no-dev --optimize-autoloader` y crear el `.env` en la raíz del proyecto (`DB_HOST=mysql-<cuenta>.alwaysdata.net`, `DB_PORT=3306`, y el nombre, usuario y contraseña de la base).
+4. Activar la redirección de HTTP a HTTPS en la configuración del sitio.
+
+Actualizar el despliegue tras un cambio (con todo confirmado en Git). El zip generado con `git archive` contiene solo lo versionado, así que no sube el `.env`, `vendor/` ni los logs, y el `.env` del servidor no se toca:
+
+```bash
+# En local
+git archive --format=zip -o deploy.zip HEAD
+scp deploy.zip <cuenta>@ssh-<cuenta>.alwaysdata.net:~/
+
+# En el servidor (ssh <cuenta>@ssh-<cuenta>.alwaysdata.net)
+unzip -o ~/deploy.zip -d <carpeta-del-proyecto>
+cd <carpeta-del-proyecto>
+composer install --no-dev --optimize-autoloader
+rm ~/deploy.zip
+```
+
+Si en un cambio se elimina un fichero del repositorio, hay que borrarlo a mano en el servidor: descomprimir solo añade y sobrescribe.
+
+Si el cambio toca `database/reservas.sql`, hay que volver a importarlo (borra los datos existentes, ver Instalación). Los errores internos de producción están en `var/log/app.log`.
+
+**Limitación conocida:** según su documentación, alwaysdata solo permite dar a un usuario de base de datos todos los privilegios, solo lectura o ninguno, así que en producción no se puede aplicar el mínimo `SELECT, INSERT, UPDATE` que sí se usa en local. Se mitiga usando un usuario dedicado con permisos únicamente sobre la base de esta aplicación.
+
 ## Arquitectura
 
 Cada capa solo habla con la inmediatamente inferior, con una excepción consciente: el servicio recibe también el `PDO` para controlar las transacciones (ver "Decisiones de diseño").
@@ -107,11 +137,11 @@ Cada capa solo habla con la inmediatamente inferior, con una excepción conscien
 | `ReservaService`    | Reglas de negocio y transacciones                                                 | `src/Service/`    |
 | Excepciones         | `ValidationException`, `NotFoundException`, `ConflictException`, `HttpException`  | `src/Exception/`  |
 | `Request`           | Encapsula la petición: método, ruta, query y cuerpo JSON (con sus comprobaciones) | `src/Http/`       |
-| `Response`          | Construye y envía la respuesta JSON con sus cabeceras                             | `src/Http/`       |
+| `Response`          | Construye y envía la respuesta (JSON o HTML) con sus cabeceras                    | `src/Http/`       |
 | `Router`            | Asocia método + ruta con un manejador; distingue 404 de 405                       | `src/Http/`       |
-| `ErrorHandler`      | Traduce cualquier excepción a una respuesta JSON y registra los errores internos  | `src/Http/`       |
+| `ErrorHandler`      | Traduce cada excepción a JSON (API) o a página de error (HTML) y registra los 500 | `src/Http/`       |
 | `ReservaController` | Traduce cada petición HTTP en una llamada al servicio; valida el `id` de la ruta  | `src/Controller/` |
-| `PaginaController`  | Gestiona las páginas HTML del listado y detalle de reservas                       | `src/Controller/` |
+| `PaginaController`  | Gestiona las páginas HTML: listado, detalle y nueva reserva                       | `src/Controller/` |
 | `TemplateRenderer`  | Configura Twig y renderiza las plantillas HTML                                    | `src/View/`       |
 
 Solo `public/` está pensado para ser accesible desde el navegador. El código, la configuración y `vendor/` quedan fuera.
@@ -127,7 +157,7 @@ Solo `public/` está pensado para ser accesible desde el navegador. El código, 
 
 ## Capa HTTP
 
-Flujo de una petición: `public/index.php` crea la `Request` → el `Router` busca el manejador → el controlador devuelve una `Response` → se envía. Cualquier excepción en ese recorrido, incluida la del propio envío, la captura el `ErrorHandler`, que es el único sitio donde se decide qué código HTTP corresponde a cada error.
+Flujo de una petición: `public/index.php` crea la `Request` → el `Router` busca el manejador → el controlador devuelve una `Response` → se envía. Cualquier excepción en ese recorrido, incluida la del propio envío, la captura el `ErrorHandler`, que es el único sitio donde se decide qué código HTTP corresponde a cada error. Las rutas bajo `/api` responden los errores en JSON y el resto de rutas los muestra como una página HTML (`templates/error.html.twig`) con el mismo código.
 
 | Código | Cuándo                                                                  |
 | ------ | ----------------------------------------------------------------------- |
@@ -268,13 +298,19 @@ Respuesta `200` con la reserva actualizada y su historial. `400` si `estado` no 
 
 **Errores y respuestas**
 
-- **Los errores 500 no filtran detalles**: el cliente solo recibe un mensaje genérico y una referencia aleatoria. El detalle (excepción, fichero, línea y traza) va a un log del servidor, enlazado por esa misma referencia. Esto incluye errores de la base de datos, así que nunca se expone SQL ni nombres de tablas. `display_errors` está desactivado.
-- **Los avisos y notices de PHP se convierten en excepciones** y acaban en el mismo manejador, de modo que ninguno llega al cliente.
+- **Los errores 500 no filtran detalles** (ni en la API ni en las páginas HTML): el cliente solo recibe un mensaje genérico y una referencia aleatoria. El detalle (excepción, fichero, línea y traza) va a un log del servidor, enlazado por esa misma referencia. Esto incluye errores de la base de datos, así que nunca se expone SQL ni nombres de tablas. `display_errors` está desactivado.
+- **Los avisos y notices de PHP se convierten en excepciones** (salvo los de tipo `deprecated`, que se ignoran) y acaban en el mismo manejador, de modo que ninguno llega al cliente.
 - **Log más difícil de falsificar**: se eliminan los saltos de línea del mensaje antes de registrarlo, para dificultar que un valor controlado por el usuario simule entradas del log.
-- **`X-Content-Type-Options: nosniff`** en todas las respuestas JSON, para que el navegador no reinterprete el contenido.
+- **`X-Content-Type-Options: nosniff`** en todas las respuestas (JSON y HTML), para que el navegador no reinterprete el contenido.
 - **`405` con cabecera `Allow`** cuando la ruta existe pero el método no, en lugar de un 404 engañoso.
 
-**Fuera de alcance (a propósito):** no hay autenticación, limitación de peticiones (rate limiting) ni CORS, porque el enunciado no los pide y la interfaz se sirve desde el mismo origen que la API. En producción serían lo primero a añadir (ver "Con más tiempo"). Las cabeceras específicas de las páginas HTML (como `Content-Security-Policy`) se documentarán con las vistas Twig.
+**Interfaz**
+
+- **Sin `innerHTML`**: el JavaScript construye el DOM con `createElement` y `textContent`, así que un dato del usuario nunca se interpreta como HTML. Es una segunda barrera además del autoescapado de Twig.
+- **Sin código ni estilos en línea**: ninguna plantilla usa `<script>` en línea, `style=` ni manejadores como `onclick=`. Todo el JS está en `public/js/` y encaja con la `Content-Security-Policy`.
+- **La validación en cliente es solo una ayuda**: el servidor repite todas las comprobaciones y sus errores se muestran por campo.
+
+**Fuera de alcance (a propósito):** no hay autenticación, limitación de peticiones (rate limiting) ni CORS, porque el enunciado no los pide y la interfaz se sirve desde el mismo origen que la API. En producción serían lo primero a añadir (ver "Con más tiempo"). Las cabeceras específicas de las páginas HTML (como `Content-Security-Policy`) se describen en "Vistas Twig".
 
 ## Vistas Twig
 
@@ -290,16 +326,41 @@ Todas usan `{% extends %}` y `{% block %}`, así que el `<html>` y el `<head>` n
 
 Las fechas y los importes se formatean en la propia plantilla (`date`, `number_format`).
 
-**Seguridad en las vistas:** el autoescapado de Twig está activado (`autoescape => 'html'`) y ninguna plantilla usa `|raw`, así que cualquier dato del usuario se escapa al pintarse. Además, `strict_variables` hace fallar el renderizado si una plantilla usa una variable que no existe. Las páginas HTML se sirven con `Content-Security-Policy` (`default-src 'self'`, sin scripts ni estilos en línea), `Referrer-Policy` y `X-Content-Type-Options`.
+**Seguridad en las vistas:** el autoescapado de Twig está activado (`autoescape => 'html'`) y ninguna plantilla usa `|raw`, así que cualquier dato del usuario se escapa al pintarse. Además, `strict_variables` hace fallar el renderizado si una plantilla usa una variable que no existe. Las páginas HTML se sirven con `Content-Security-Policy` (`default-src 'self'`, sin scripts ni estilos en línea, y `frame-ancestors 'none'` para que no se puedan incrustar en un iframe), `Referrer-Policy` y `X-Content-Type-Options`.
 
 ## Interfaz JavaScript
 
-_Pendiente de implementar._
-La siguiente etapa consiste en consumir la API desde JavaScript para filtrar el listado sin recargar la página, crear reservas y cambiar su estado desde la interfaz. También se incorporará feedback visual para los estados de carga, éxito y error.
+JavaScript nativo, sin librerías, en módulos ES pequeños dentro de `public/js/`. Cada plantilla carga el suyo con `<script type="module">` en el bloque `scripts`.
+
+| Módulo         | Responsabilidad                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `api.js`       | `apiFetch()`: único punto que llama a `fetch`. Convierte fallos de red, 4xx y 5xx en un `ApiError` |
+| `avisos.js`    | Mensajes de éxito y error en la página; un aviso de éxito puede sobrevivir a una redirección       |
+| `confirmar.js` | Diálogo de confirmación con `<dialog>` (usa `confirm()` si el navegador no lo soporta)             |
+| `cancelar.js`  | Pide confirmación y envía `PATCH /api/reservas/{id}/estado`; lo comparten el listado y el detalle  |
+| `listado.js`   | Filtra llamando a la API y repinta la tabla sin recargar; cancelar desde la tabla                  |
+| `detalle.js`   | Cancelar desde el detalle y refrescar el estado y el historial                                     |
+| `nueva.js`     | Validación en cliente y errores del servidor por campo; tras crear, redirige al detalle            |
+
+- **Filtros:** se aplican al enviar el formulario y al cambiar el estado o las fechas; la búsqueda por nombre espera 300 ms desde la última tecla. Una petición nueva cancela la anterior (`AbortController`) y la URL se actualiza con `history.replaceState`, así que un filtro se puede recargar o compartir.
+- **Carga:** la tabla se marca con `aria-busy` y el botón pasa a "Cargando…". Al crear, el botón pasa a "Guardando…" y se bloquea para evitar envíos dobles.
+- **Errores:** sin conexión (mensaje claro), `400` (mensaje por campo en el formulario), `409` o `404` al cancelar (la reserva ya había cambiado, así que se recarga la tabla) y `500` (mensaje genérico con la referencia del log).
+- **Sin JavaScript:** el listado y el detalle siguen funcionando, porque el servidor también filtra por query string. Crear y cancelar sí necesitan JavaScript (el formulario avisa con un `<noscript>`).
 
 ## Tests
 
-_Pendiente de implementar._
+PHPUnit (`composer test` o `vendor/bin/phpunit`). Pocos tests y con sentido, sobre la lógica que más importa:
+
+- `tests/Validation/ReservaValidatorTest.php`: campos obligatorios, tipos inesperados, email, fechas inexistentes o incoherentes, importes no válidos, filtros y estado destino. **No necesita base de datos.**
+- `tests/Service/ReservaServiceTest.php`: crear una reserva y su evento, confirmar y cancelar con su evento, las transiciones prohibidas (409) y la reserva inexistente (404). **Usa una base de datos aparte.**
+
+Para ejecutar los tests del servicio:
+
+1. Crea una base de datos vacía cuyo nombre acabe en `_test` (por ejemplo `reservas_test`) y un usuario con permisos sobre ella: los tests crean y borran las tablas.
+2. Rellena `DB_TEST_NAME`, `DB_TEST_USER` y `DB_TEST_PASS` en `.env`.
+3. Ejecuta `composer test`.
+
+Si `DB_TEST_NAME` no está definido, esos tests se omiten. Si no acaba en `_test`, fallan a propósito para no tocar por error la base real.
 
 ## Decisiones de diseño
 
@@ -308,11 +369,11 @@ _Pendiente de implementar._
 - **El servicio recibe el `PDO`** para controlar la transacción. Es un compromiso consciente (ver "Con más tiempo").
 - **La conexión es perezosa** y se recibe por constructor, lo que permite usar otra base de datos en los tests.
 - **Un único `ErrorHandler`** decide el código HTTP de cada error; los controladores no tienen `try/catch`.
+- **Mejora progresiva en el listado**: el servidor renderiza la tabla ya filtrada por query string y el JavaScript solo la repinta, así que sin JS sigue funcionando.
+- **JavaScript sin librerías y en módulos pequeños**: un único cliente `fetch` unifica los errores de red y de la API, y la lógica compartida (avisos, confirmación, cancelar) no se duplica entre páginas.
 - **El router no usa librerías**: compila cada patrón a una expresión regular con las partes fijas escapadas, lo justo para cuatro rutas.
 
 ## Con más tiempo
-
-_Borrador, a completar al final:_
 
 - Un `TransactionManager` en lugar de pasar el `PDO` al servicio.
 - Objetos de dominio en lugar de arrays.
@@ -320,10 +381,10 @@ _Borrador, a completar al final:_
 - Migraciones versionadas en lugar de un único `.sql`.
 - Autenticación y limitación de peticiones (ver "Seguridad").
 - Exponer la paginación en la API y en la interfaz.
+- Tests de la capa HTTP y del JavaScript (hoy solo se prueban la validación y el servicio).
+- Despliegue automatizado con integración continua que ejecute los tests (hoy es manual: zip y `scp` por SSH). Con un repositorio accesible desde el servidor bastaría un `git pull`.
 
 ## Escalabilidad
-
-_Borrador, a completar al final:_
 
 - **Carga:** 1000 reservas/hora son menos de una por segundo; una instancia de MySQL con los índices actuales la absorbe sin problema. Los cuellos de botella estarían en las lecturas, no en las escrituras.
 - **Listado:** hoy devuelve como máximo 50 resultados ordenados por fecha de creación. El repositorio ya admite `LIMIT`/`OFFSET`, pero la API no lo expone. Con muchos datos se pasaría a paginación por cursor, porque `OFFSET` recorre y descarta filas, y habría que comprobar que el orden por fecha de creación tiene un índice que lo cubra.
