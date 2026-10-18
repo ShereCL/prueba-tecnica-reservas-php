@@ -175,3 +175,58 @@ th {
 .boton-cancelar:hover:not(:disabled) {
   background: #fbe4e5;
 }
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.cabecera__enlace {
+  color: #fff;
+  text-decoration: underline;
+}
+
+textarea {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.formulario {
+  display: grid;
+  gap: 1rem;
+  max-width: 640px;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}
+.campo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.campo-form small {
+  color: #52606d;
+}
+.fechas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.error-campo {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+[aria-invalid="true"] {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+.acciones-form {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}

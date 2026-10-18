@@ -13,6 +13,7 @@ return function (Router $router, ReservaService $service, TemplateRenderer $vist
     $paginas = new PaginaController($service, $vistas);
 
     $router->add('GET', '/', [$paginas, 'listado']);
+    $router->add('GET', '/reservas/nueva', [$paginas, 'nueva']);
     $router->add('GET', '/reservas/{id}', [$paginas, 'detalle']);
     $router->add('GET', '/api/reservas', [$api, 'index']);
     $router->add('GET', '/api/reservas/{id}', [$api, 'show']);

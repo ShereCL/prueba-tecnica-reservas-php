@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nueva reserva{% endblock %}
+
+{% block content %}
+    <h1>Nueva reserva</h1>
+
+    <p><a href="/">← Volver al listado</a></p>
+
+    <noscript>
+        <p class="aviso aviso--error">Este formulario necesita JavaScript activado para funcionar.</p>
+    </noscript>
+
+    <form id="form-reserva" class="formulario" method="post" novalidate>
+        <div class="campo-form">
+            <label for="campo-nombre_huesped">Nombre del huésped</label>
+            <input type="text" id="campo-nombre_huesped" name="nombre_huesped" maxlength="150" required
+                   autocomplete="name" aria-describedby="error-nombre_huesped">
+            <p id="error-nombre_huesped" class="error-campo" hidden></p>
+        </div>
+
+        <div class="campo-form">
+            <label for="campo-email_huesped">Email del huésped</label>
+            <input type="email" id="campo-email_huesped" name="email_huesped" maxlength="255" required
+                   autocomplete="email" aria-describedby="error-email_huesped">
+            <p id="error-email_huesped" class="error-campo" hidden></p>
+        </div>
+
+        <div class="campo-form">
+            <label for="campo-nombre_alojamiento">Alojamiento</label>
+            <input type="text" id="campo-nombre_alojamiento" name="nombre_alojamiento" maxlength="150" required
+                   aria-describedby="error-nombre_alojamiento">
+            <p id="error-nombre_alojamiento" class="error-campo" hidden></p>
+        </div>
+
+        <div class="fechas">
+            <div class="campo-form">
+                <label for="campo-fecha_entrada">Fecha de entrada</label>
+                <input type="date" id="campo-fecha_entrada" name="fecha_entrada" required
+                       aria-describedby="error-fecha_entrada">
+                <p id="error-fecha_entrada" class="error-campo" hidden></p>
+            </div>
+
+            <div class="campo-form">
+                <label for="campo-fecha_salida">Fecha de salida</label>
+                <input type="date" id="campo-fecha_salida" name="fecha_salida" required
+                       aria-describedby="error-fecha_salida">
+                <p id="error-fecha_salida" class="error-campo" hidden></p>
+            </div>
+        </div>
+
+        <div class="campo-form">
+            <label for="campo-importe">Importe (€)</label>
+            <input type="text" id="campo-importe" name="importe" inputmode="decimal" autocomplete="off" required
+                   placeholder="125,50" aria-describedby="ayuda-importe error-importe">
+            <small id="ayuda-importe">Hasta 2 decimales. Vale coma o punto.</small>
+            <p id="error-importe" class="error-campo" hidden></p>
+        </div>
+
+        <div class="campo-form">
+            <label for="campo-notas">Notas (opcional)</label>
+            <textarea id="campo-notas" name="notas" rows="4" maxlength="1000"
+                      aria-describedby="error-notas"></textarea>
+            <p id="error-notas" class="error-campo" hidden></p>
+        </div>
+
+        <div class="acciones-form">
+            <button type="submit">Crear reserva</button>
+            <a href="/">Volver</a>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="/js/nueva.js"></script>
+{% endblock %}

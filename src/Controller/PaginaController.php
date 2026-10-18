@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Exception\NotFoundException;
 use App\Http\Request;
 use App\Http\Response;
 use App\Service\ReservaService;
 use App\View\TemplateRenderer;
-use App\Exception\NotFoundException;
 
 final class PaginaController
 {
@@ -19,7 +19,7 @@ final class PaginaController
     }
 
     /**
-     * Muestra el listado de reservas, con filtros opcionales por query
+     * Muestra el listado de reservas, con filtros opcionales por query string
      *
      * @param array<string, string> $params
      */
@@ -37,7 +37,17 @@ final class PaginaController
     }
 
     /**
-     * Muestra el detalle de una reserva.
+     * Muestra el formulario para crear una reserva
+     *
+     * @param array<string, string> $params
+     */
+    public function nueva(Request $req, array $params): Response
+    {
+        return Response::html($this->vistas->render('reservas/nueva.html.twig'));
+    }
+
+    /**
+     * Muestra el detalle de una reserva
      *
      * @param array<string, string> $params
      */
@@ -52,6 +62,7 @@ final class PaginaController
         if ($id === false) {
             throw new NotFoundException('Reserva no encontrada.');
         }
+
         $reserva = $this->service->detalle($id);
 
         return Response::html(
