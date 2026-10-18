@@ -1,17 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Reservas{% endblock %} - Reservas de alojamiento</title>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-    <header>
-        <a href="/">Reservas de alojamiento</a>
+    <header class="cabecera">
+        <a class="cabecera__marca" href="/">Reservas de alojamiento</a>
     </header>
 
-    <main>
+    <main class="contenido">
+        <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
         {% block content %}{% endblock %}
     </main>
 

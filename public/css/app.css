@@ -1,0 +1,165 @@
+:root {
+  --color-texto: #1f2933;
+  --color-fondo: #f5f7fa;
+  --color-borde: #cbd2d9;
+  --color-primario: #1d4e89;
+  --color-exito: #1b6e3a;
+  --color-error: #a4262c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  line-height: 1.5;
+}
+
+.cabecera {
+  background: var(--color-primario);
+  padding: 0.75rem 1rem;
+}
+.cabecera__marca {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contenido {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+}
+button {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 150px;
+}
+.campo--ancho {
+  flex: 2 1 220px;
+}
+.acciones {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}
+table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+}
+th {
+  background: #eef2f6;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.estado {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  border: 1px solid;
+}
+.estado--pendiente {
+  color: #7a4b00;
+  background: #fff4d6;
+  border-color: #e0b84d;
+}
+.estado--confirmada {
+  color: var(--color-exito);
+  background: #e3f4e8;
+  border-color: #8fcaa2;
+}
+.estado--cancelada {
+  color: var(--color-error);
+  background: #fbe4e5;
+  border-color: #e09ca0;
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid;
+  border-radius: 4px;
+}
+.aviso--exito {
+  color: var(--color-exito);
+  background: #e3f4e8;
+  border-color: #8fcaa2;
+}
+.aviso--error {
+  color: var(--color-error);
+  background: #fbe4e5;
+  border-color: #e09ca0;
+}
