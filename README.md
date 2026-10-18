@@ -14,12 +14,8 @@ API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e
 - [x] Validación de entrada en servidor
 - [x] Servicio de reservas (transacciones y reglas de estado)
 - [x] Capa HTTP: Request, Response, Router, controlador, errores
-- [x] Configuración de Twig mediante `TemplateRenderer`
-- [x] Vista Twig de listado de reservas
-- [x] Vista Twig de detalle con historial de eventos
-- [x] Adaptar el detalle para utilizar la plantilla base
-- [x] Páginas de error en HTML para las rutas que no son de la API
-- [ ] Interfaz JavaScript (filtros, crear, cancelar)
+- [x] Vistas Twig: plantilla base, listado, detalle, nueva reserva y página de error
+- [x] Interfaz JavaScript: filtros, crear y cancelar reservas
 - [ ] Tests
 - [ ] Deploy
 
@@ -282,17 +278,19 @@ Respuesta `200` con la reserva actualizada y su historial. `400` si `estado` no 
 
 ## Vistas Twig
 
-La aplicación dispone de una plantilla base y dos vistas:
+Las páginas se renderizan en servidor con Twig. Todas heredan de una plantilla base:
 
--\*\*templates/base.html.twig: estructura HTML común y bloques para el título, el contenido y los scripts.
+- `templates/base.html.twig`: estructura HTML común, cabecera y bloques `title`, `content` y `scripts`.
+- `templates/reservas/listado.html.twig`: tabla de reservas con sus filtros.
+- `templates/reservas/detalle.html.twig`: datos de la reserva e historial de eventos.
+- `templates/reservas/nueva.html.twig`: formulario de creación.
+- `templates/error.html.twig`: página de error para las rutas que no son de la API.
 
--\*\*templates/reservas/listado.html.twig: muestra el listado de reservas.
+Todas usan `{% extends %}` y `{% block %}`, así que el `<html>` y el `<head>` no se repiten.
 
--\*\*templates/reservas/detalle.html.twig: muestra los datos de una reserva y su historial de eventos.
+Las fechas y los importes se formatean en la propia plantilla (`date`, `number_format`).
 
-El listado utiliza la herencia de Twig mediante {% extends %} y {% block %}. Queda pendiente adaptar la vista de detalle para que también utilice la plantilla base y evitar duplicar la estructura HTML.
-
-Twig tiene activado el escape automático de HTML mediante autoescape. Las vistas actuales no utilizan |raw.
+**Seguridad en las vistas:** el autoescapado de Twig está activado (`autoescape => 'html'`) y ninguna plantilla usa `|raw`, así que cualquier dato del usuario se escapa al pintarse. Además, `strict_variables` hace fallar el renderizado si una plantilla usa una variable que no existe. Las páginas HTML se sirven con `Content-Security-Policy` (`default-src 'self'`, sin scripts ni estilos en línea), `Referrer-Policy` y `X-Content-Type-Options`.
 
 ## Interfaz JavaScript
 
