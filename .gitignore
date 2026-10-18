@@ -2,3 +2,4 @@
 .env
 /var/log/*
 !/var/log/.gitkeep
+.phpunit.cache/
