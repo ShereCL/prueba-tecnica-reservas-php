@@ -21,7 +21,11 @@ set_error_handler(static function (int $no, string $msg, string $file, int $line
     throw new ErrorException($msg, 0, $no, $file, $line);
 });
 
-$errores = new ErrorHandler(__DIR__ . '/../var/log/app.log');
+$vistas = new TemplateRenderer(__DIR__ . '/../templates');
+$errores = new ErrorHandler(__DIR__ . '/../var/log/app.log', $vistas);
+
+$request = Request::fromGlobals();
+$esApi = $request->path() === '/api' || str_starts_with($request->path(), '/api/');
 
 try {
     Env::load(__DIR__ . '/../.env');
@@ -35,15 +39,15 @@ try {
     );
 
     $router = new Router();
-    (require __DIR__ . '/../src/routes.php')($router, $service, new TemplateRenderer(__DIR__ . '/../templates'));
+    (require __DIR__ . '/../src/routes.php')($router, $service, $vistas);
 
-    $respuesta = $router->dispatch(Request::fromGlobals());
+    $respuesta = $router->dispatch($request);
 } catch (Throwable $e) {
-    $respuesta = $errores->handle($e);
+    $respuesta = $errores->handle($e, !$esApi);
 }
 
 try {
     $respuesta->send();
 } catch (Throwable $e) {
-    $errores->handle($e)->send();
+    $errores->handle($e, !$esApi)->send();
 }
