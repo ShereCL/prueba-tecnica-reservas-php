@@ -32,9 +32,7 @@ export function ocultarAviso() {
 export function guardarAvisoPendiente(mensaje) {
   try {
     sessionStorage.setItem(CLAVE_AVISO, mensaje);
-  } catch {
-    // Sin almacenamiento disponible: se pierde el aviso, pero la acción ya se hizo.
-  }
+  } catch {}
 }
 
 function mostrarAvisoPendiente() {

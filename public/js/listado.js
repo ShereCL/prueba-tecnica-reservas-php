@@ -69,6 +69,7 @@ function crearFila(reserva) {
   const enlace = document.createElement("a");
   enlace.href = `/reservas/${encodeURIComponent(reserva.id)}`;
   enlace.textContent = "Ver";
+  enlace.className = "boton-secundario boton-secundario--sm";
   const celdaDetalle = document.createElement("td");
   celdaDetalle.append(enlace);
 

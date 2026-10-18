@@ -34,7 +34,7 @@
 
         <div class="acciones">
             <button type="submit">Filtrar</button>
-            <a id="limpiar-filtros" href="/">Limpiar</a>
+            <a id="limpiar-filtros" class="boton-secundario" href="/">Limpiar</a>
         </div>
     </form>
 
@@ -62,7 +62,7 @@
                         <td>{{ r.fecha_salida|date('d/m/Y') }}</td>
                         <td><span class="estado estado--{{ r.estado }}">{{ r.estado|capitalize }}</span></td>
                         <td class="num">{{ r.importe|number_format(2, ',', '.') }} €</td>
-                        <td><a href="/reservas/{{ r.id }}">Ver</a></td>
+                        <td><a class="boton-secundario boton-secundario--sm" href="/reservas/{{ r.id }}">Ver</a></td>
                         <td>
                             {% if r.estado != 'cancelada' %}
                                 <button type="button" class="boton-cancelar" data-id="{{ r.id }}" data-huesped="{{ r.nombre_huesped }}">Cancelar</button>
