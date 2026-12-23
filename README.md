@@ -1,4 +1,4 @@
-# Reservas de alojamiento: prueba técnica
+# Reservas de alojamiento:
 
 API REST en PHP nativo para gestionar reservas de alojamiento, con vistas Twig e interfaz en JavaScript.
 
